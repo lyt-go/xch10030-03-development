@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.routers import ROUTERS
+from app.routers.plate import router as plate_router
 from app.routers.resource import cross_router
 from app.store import store
 
@@ -38,7 +39,10 @@ def overview() -> dict[str, object]:
 # 跨模块查询路由，prefix由main.py指定，放在 /api/{module} 之前注册
 app.include_router(cross_router, prefix="/api/cross")
 
-# 资源路由含 /api/{module}，必须放在 health / overview / cross 之后注册，
+# 图版管理专用路由（/api/plate/...），须在通用 /api/{module} 资源路由之前注册
+app.include_router(plate_router)
+
+# 资源路由含 /api/{module}，必须放在 health / overview / cross / plate 之后注册，
 # 否则固定路径会被动态路径抢先匹配。
 for module in ROUTERS:
     app.include_router(module.router)
